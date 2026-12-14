@@ -3,6 +3,7 @@ from django.db.models import Q, F
 from django.contrib import messages
 from decimal import Decimal, InvalidOperation
 from .models import Category, Product, StockMovement
+from django.db import transaction
 
 
 def dashboard(request):
@@ -101,4 +102,65 @@ def movement_ledger(request):
     return render(request, 'movement_ledger.html', {
         'movements': movements,
         'selected_type': movement_type
+    })
+
+def stock_movement(request):
+    products = Product.objects.all()
+
+    if request.method == 'POST':
+        product_id = request.POST.get('product')
+        movement_type = request.POST.get('movement_type')
+        reference_note = request.POST.get('reference_note', '')
+
+        try:
+            quantity = int(request.POST.get('quantity', 0))
+            product = Product.objects.get(id=product_id)
+
+        except (ValueError, TypeError, Product.DoesNotExist):
+            messages.error(request, 'Invalid product or quantity.')
+            return redirect('stock_movement')
+
+        if quantity < 1:
+            messages.error(request, 'Quantity must be at least 1.')
+            return redirect('stock_movement')
+
+        if movement_type not in ['IN', 'OUT']:
+            messages.error(request, 'Invalid movement type.')
+            return redirect('stock_movement')
+
+        if len(reference_note) > 200:
+            messages.error(request, 'Reference note is too long.')
+            return redirect('stock_movement')
+
+        with transaction.atomic():
+
+            if movement_type == 'IN':
+                Product.objects.filter(id=product.id).update(
+                    current_stock=F('current_stock') + quantity
+                )
+
+            else:
+                updated = Product.objects.filter(
+                    id=product.id,
+                    current_stock__gte=quantity
+                ).update(
+                    current_stock=F('current_stock') - quantity
+                )
+
+                if not updated:
+                    messages.error(request, 'Insufficient stock.')
+                    return redirect('stock_movement')
+
+            StockMovement.objects.create(
+                product=product,
+                movement_type=movement_type,
+                quantity=quantity,
+                reference_note=reference_note
+            )
+
+        messages.success(request, 'Stock movement recorded successfully.')
+        return redirect('movement_ledger')
+
+    return render(request, 'stock_movement.html', {
+        'products': products
     })

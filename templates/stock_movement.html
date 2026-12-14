@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="max-w-xl mx-auto bg-white p-8 rounded shadow-sm">
+
+    <h1 class="text-2xl font-bold mb-2">
+        Stock Movement
+    </h1>
+
+    <p class="text-gray-500 mb-6">
+        Record stock IN and OUT.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-4">
+
+            <label class="block mb-2 font-medium">
+                Product
+            </label>
+
+            <select name="product" required
+                    class="w-full border p-3 rounded">
+
+                <option value="">Select Product</option>
+
+                {% for product in products %}
+
+                <option value="{{ product.id }}">
+                    {{ product.name }} (Stock: {{ product.current_stock }})
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="mb-4">
+
+            <label class="block mb-2 font-medium">
+                Movement Type
+            </label>
+
+            <select name="movement_type" required
+                    class="w-full border p-3 rounded">
+
+                <option value="IN">Stock In</option>
+                <option value="OUT">Stock Out</option>
+
+            </select>
+
+        </div>
+
+        <div class="mb-4">
+
+            <label class="block mb-2 font-medium">
+                Quantity
+            </label>
+
+            <input type="number"
+                   name="quantity"
+                   min="1"
+                   required
+                   class="w-full border p-3 rounded">
+
+        </div>
+
+        <div class="mb-6">
+
+            <label class="block mb-2 font-medium">
+                Reference Note
+            </label>
+
+            <textarea name="reference_note"
+                      rows="3"
+                      maxlength="200"
+                      placeholder="Optional note"
+                      class="w-full border p-3 rounded"></textarea>
+
+        </div>
+
+        <div class="flex items-center gap-4">
+
+            <button type="submit"
+                    class="bg-blue-600 text-white px-6 py-3 rounded">
+                Save Movement
+            </button>
+
+            <a href="{% url 'dashboard' %}"
+               class="text-gray-600">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

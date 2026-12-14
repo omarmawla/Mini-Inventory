@@ -3,5 +3,23 @@ from .models import Category, Product, StockMovement
 
 
 admin.site.register(Category)
-admin.site.register(Product)
-admin.site.register(StockMovement)
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ('sku', 'name', 'category', 'current_stock')
+    readonly_fields = ('current_stock',)
+
+
+@admin.register(StockMovement)
+class StockMovementAdmin(admin.ModelAdmin):
+    list_display = ('product', 'movement_type', 'quantity', 'created_at')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
