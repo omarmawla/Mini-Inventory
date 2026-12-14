@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mini Inventory</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+    <nav class="bg-slate-900 text-white">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+
+            <a href="{% url 'dashboard' %}" class="text-xl font-bold">
+                Mini Inventory
+            </a>
+
+            <div class="flex flex-wrap gap-5 text-sm">
+
+                <a href="{% url 'dashboard' %}" class="hover:text-blue-300">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'add_product' %}" class="hover:text-blue-300">
+                    Add Product
+                </a>
+
+                <a href="{% url 'movement_ledger' %}" class="hover:text-blue-300">
+                    Movement Ledger
+                </a>
+
+                <a href="/admin/" class="hover:text-blue-300">
+                    Admin
+                </a>
+
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6">
+
+        {% for message in messages %}
+
+        <div class="p-3 mb-4 rounded
+            {% if message.tags == 'error' %}
+                bg-red-100 text-red-700
+            {% else %}
+                bg-green-100 text-green-700
+            {% endif %}">
+
+            {{ message }}
+
+        </div>
+
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="text-center text-gray-500 text-sm py-6">
+        Mini Inventory Management System
+    </footer>
+
+</body>
+</html>

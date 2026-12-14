@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="mb-6">
+
+    <h1 class="text-3xl font-bold">Movement Ledger</h1>
+
+    <p class="text-gray-500 mt-1">
+        View stock movement history.
+    </p>
+
+</div>
+
+<form method="GET" class="bg-white p-4 rounded shadow-sm mb-6">
+
+    <div class="flex items-center gap-4">
+
+        <select name="type" class="border rounded p-2">
+
+            <option value="">All Movements</option>
+
+            <option value="IN"
+                {% if selected_type == 'IN' %}selected{% endif %}>
+                Stock In
+            </option>
+
+            <option value="OUT"
+                {% if selected_type == 'OUT' %}selected{% endif %}>
+                Stock Out
+            </option>
+
+        </select>
+
+        <button type="submit"
+                class="bg-slate-900 text-white px-4 py-2 rounded">
+            Filter
+        </button>
+
+        <a href="{% url 'movement_ledger' %}" class="text-gray-600">
+            Reset
+        </a>
+
+    </div>
+
+</form>
+
+<div class="bg-white rounded shadow-sm overflow-x-auto">
+
+    <table class="w-full text-left">
+
+        <thead class="bg-gray-200">
+
+            <tr>
+                <th class="p-4">Date & Time</th>
+                <th class="p-4">SKU</th>
+                <th class="p-4">Product</th>
+                <th class="p-4">Type</th>
+                <th class="p-4">Quantity</th>
+                <th class="p-4">Reference Note</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for movement in movements %}
+
+            <tr class="border-b">
+
+                <td class="p-4">
+                    {{ movement.created_at|date:"d M Y, h:i A" }}
+                </td>
+
+                <td class="p-4">{{ movement.product.sku }}</td>
+
+                <td class="p-4">{{ movement.product.name }}</td>
+
+                <td class="p-4">
+
+                    {% if movement.movement_type == 'IN' %}
+
+                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded">
+                        IN
+                    </span>
+
+                    {% else %}
+
+                    <span class="bg-red-100 text-red-700 px-3 py-1 rounded">
+                        OUT
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td class="p-4">{{ movement.quantity }}</td>
+
+                <td class="p-4">
+                    {{ movement.reference_note|default:"N/A" }}
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6" class="p-8 text-center text-gray-500">
+                    No movement records found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}
